@@ -1,0 +1,13 @@
+name: Build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (MSVC, C++20)
+        run: cmake -S . -B build -A x64 -DRAYSENSE_ENABLE_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Debug --parallel 4
+      - name: Test
+        run: ctest --test-dir build -C Debug --output-on-failure --no-tests=error

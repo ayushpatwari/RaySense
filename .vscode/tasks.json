@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "RaySense: configure",
+      "type": "process",
+      "command": "${workspaceFolder}/.tools/cmake/bin/cmake.exe",
+      "args": [
+        "--preset",
+        "windows-debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RaySense: build",
+      "type": "process",
+      "command": "${workspaceFolder}/.tools/cmake/bin/cmake.exe",
+      "args": [
+        "--build",
+        "--preset",
+        "windows-debug",
+        "--parallel",
+        "4"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "RaySense: configure",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    }
+  ]
+}
