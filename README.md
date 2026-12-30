@@ -119,7 +119,7 @@ src/
   renderer.cpp          World, map, vehicle, and measurement visualization
 tests/                  GoogleTest regression tests
 docs/                   Architecture and learning notes
-benchmarks/             Placeholder for future performance benchmarks
+benchmarks/             Adaptive and brute-force clustering benchmark
 assets/                 Placeholder for future assets
 .github/workflows/      Windows build and test workflow
 ```
@@ -159,6 +159,35 @@ The Debug build and all 29 tests passed locally on Windows with GCC 14.2.
 Window startup and normal shutdown were also checked. CI is configured to build
 and run the suite with MSVC; this README does not claim an unobserved CI result.
 
+## Clustering benchmark
+
+The [benchmark](benchmarks/clustering_benchmark.cpp) compares the adaptive scan-order
+splitter with a brute-force implementation that checks every pair of hits and groups
+connected hits by flood fill. Both use the same neighbor rule. All five scans
+produced identical cluster memberships.
+
+| Rays per scan | Hits | Adaptive (µs/scan) | Brute force (µs/scan) | Speedup |
+| ---: | ---: | ---: | ---: | ---: |
+| 180 (default) | 119 | 1.20 | 29.62 | 24.7× |
+| 360 | 239 | 3.16 | 105.10 | 33.2× |
+| 720 | 477 | 5.67 | 375.13 | 66.2× |
+| 1,440 | 954 | 10.74 | 1,355.44 | 126.2× |
+| 2,880 | 1,907 | 28.58 | 5,257.82 | 184.0× |
+
+Measured on Windows with GCC 14.2 in Release mode. Each row uses one scan captured
+at the same pose in the default scene with noise seed 42. Times cover clustering
+alone and show the median of nine batch averages per algorithm. At the default
+resolution, the adaptive splitter checks at most 119 neighboring pairs while the
+brute-force implementation checks all 7,021 pairs.
+
+To repeat the measurement with the Windows MSYS2 setup above, run from the project root:
+
+```powershell
+cmake --preset windows-release
+cmake --build --preset windows-release --target clustering_benchmark --parallel 4
+.\build\release\clustering_benchmark.exe
+```
+
 ## Current limitations
 
 - Obstacles are axis-aligned rectangles. Vehicle collision uses enclosing AABBs,
@@ -170,7 +199,7 @@ and run the suite with MSVC; this README does not claim an unobserved CI result.
 - Clusters represent connected scan segments, not tracked physical object identities.
   Cluster colors can change between scans.
 - Mapping assumes the vehicle pose is known. It does not implement SLAM or localization.
-- No spatial index, performance benchmark results, or export pipeline is implemented yet.
+- Spatial indexing and sensor-data export are planned.
 
 ## Roadmap
 
@@ -180,7 +209,8 @@ and run the suite with MSVC; this README does not claim an unobserved CI result.
 - [x] Adaptive scan-order clustering
 - [x] Evidence-based occupancy mapping and map controls
 - [x] Modular source layout and automated correctness tests
-- [ ] Performance monitoring and reproducible benchmarks
+- [x] Reproducible clustering benchmark
+- [ ] Full-simulation performance monitoring
 - [ ] Spatial indexing and optimization guided by measurements
 - [ ] Binary and CSV sensor-data export
 - [ ] Demonstration media and broader platform verification

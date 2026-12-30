@@ -53,3 +53,9 @@ if(BUILD_TESTING AND RAYSENSE_ENABLE_TESTS)
     include(GoogleTest)
     add_subdirectory(tests)
 endif()
+
+add_executable(clustering_benchmark EXCLUDE_FROM_ALL
+    benchmarks/clustering_benchmark.cpp
+    src/world.cpp)
+target_link_libraries(clustering_benchmark PRIVATE raysense_core)
+raysense_warnings(clustering_benchmark)
